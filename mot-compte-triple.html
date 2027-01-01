@@ -16,7 +16,7 @@ button{min-height:44px;padding:0 16px;border:1px solid #ffffff3a;border-radius:8
 button:hover:not(:disabled){background:#ffffff14}button:disabled{opacity:.4;cursor:default}
 button.main{background:var(--acc);border-color:var(--acc);color:#2a0c05;font-weight:600}button.main:hover:not(:disabled){background:#ff8068}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-.tile{position:relative;display:grid;place-items:center;background:var(--tile);color:var(--tink);border-radius:12%;box-shadow:0 2px 0 var(--edge);font-weight:500;line-height:1;user-select:none;-webkit-user-select:none}
+.tile{position:relative;display:grid;place-items:center;background:var(--tile);color:var(--tink);border-radius:12%;box-shadow:0 2px 0 var(--edge);font-weight:500;line-height:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tile i{position:absolute;right:8%;bottom:6%;font-style:normal;font-size:.42em;font-weight:500}
 .tile.jok{color:#b3321a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -41,7 +41,7 @@ main{display:grid;gap:20px;justify-content:center;padding:0 12px 32px}
 .case.cur{box-shadow:0 0 0 3px #fff;z-index:2}.case.cur::after{content:"→";position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--c)*.6);background:#0b241d;color:#fff;border-radius:3px}.case.cur.v::after{content:"↓"}
 .case.vise{box-shadow:0 0 0 3px #fff;z-index:2}
 #msg{min-height:48px;display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 0;text-align:center;line-height:1.25}
-#msg.err{color:#ffc2b3}#msg button{min-height:36px;padding:0 12px;flex:none}
+#msg.err{color:#ffc2b3}
 #chevalet{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:min(100%,430px);margin:auto;padding:8px 10px 12px;background:var(--pan);border-radius:10px;border-bottom:5px solid #0c241d}
 #chevalet>*{aspect-ratio:1;font-size:clamp(22px,calc(var(--b)*.055),32px);border:0;min-height:0;padding:0}
 #chevalet .tile{cursor:grab;touch-action:none}#chevalet .tile:hover{background:#faeccb}#chevalet .sel{transform:translateY(-8px);box-shadow:0 0 0 3px var(--acc)}
@@ -133,7 +133,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{padding:0;font-weight:600;mar
   <h3>Sources</h3><p>Dictionnaire Dicollecte / Grammalecte (MPL 2.0), an-array-of-french-words (licence MIT), définitions abrégées du <a href="https://fr.wiktionary.org">Wiktionnaire</a> (CC BY-SA 4.0), reprises via french-language-tools, fréquences wordfreq (CC BY-SA 4.0), police Jost (OFL).</p></dialog>
 <dialog id="dReg" aria-labelledby="tReg"><h2 id="tReg">Règles</h2>
   <p>Formez des mots croisés avec vos sept lettres. Le score le plus élevé l’emporte.</p>
-  <h3>Poser un mot</h3><ul><li>Glissez les lettres, ou touchez une case puis tapez le mot au clavier ou sur le chevalet. Touchez la case à nouveau pour changer de sens.</li><li>Le premier mot couvre la case centrale et compte double. Ensuite, chaque mot touche au moins une lettre déjà posée.</li><li>Tous les mots formés, dans les deux sens, doivent être valables. Les accents ne comptent pas.</li><li>Le joker remplace n’importe quelle lettre et vaut 0 point.</li></ul>
+  <h3>Poser un mot</h3><ul><li>Glissez les lettres, ou touchez une case puis tapez le mot au clavier ou sur le chevalet. Touchez la case à nouveau pour changer de sens.</li><li>Appuyez longuement sur une lettre posée pour lire la définition de son mot, ou de ses deux mots si elle en croise deux.</li><li>Le premier mot couvre la case centrale et compte double. Ensuite, chaque mot touche au moins une lettre déjà posée.</li><li>Tous les mots formés, dans les deux sens, doivent être valables. Les accents ne comptent pas.</li><li>Le joker remplace n’importe quelle lettre et vaut 0 point.</li></ul>
   <h3>Compter</h3><ul><li>LD et LT doublent et triplent la lettre, MD et MT le mot entier, seulement au tour où la case est couverte.</li><li>Chaque nouveau mot formé au même tour est compté.</li><li>Poser ses sept lettres d’un coup rapporte 50 points de plus.</li></ul>
   <h3>Échanger ou passer</h3><ul><li>Échangez une ou plusieurs lettres au lieu de jouer, tant que le sac en contient au moins sept.</li><li>Vous pouvez passer à tout moment.</li></ul>
   <h3>Contester</h3><p>Un contour vert signale que les mots posés sont valables. En mode Contestation, vous pouvez quand même jouer un mot sans contour vert, pour bluffer. Un mot refusé est retiré et son auteur perd son tour. Un mot contesté à tort coûte 5 points à celui qui conteste. Contestez avant de jouer votre coup.</p>
@@ -384,7 +384,7 @@ const NOM={T:'Mot compte triple',D:'Mot compte double',t:'Lettre compte triple',
 const mem={get(k){try{return JSON.parse(localStorage.getItem('mct-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('mct-'+k,JSON.stringify(v))}catch{}}};
 const bin=id=>{const s=atob($(id).textContent),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Uint32Array(u.buffer)};
 const D0=bin('dico'),F=bin('faux');let D=D0;
-const perso=new Set(mem.get('mots')||[]), valide=w=>isWord(D,w)||perso.has(w);
+const valide=w=>isWord(D,w);try{localStorage.removeItem('mct-mots')}catch{}
 
 // ---- Ordinateur, dans un fil séparé si possible ----
 let W=null,num=0;const attente=new Map();
@@ -403,7 +403,7 @@ const placed=()=>poses().map(x=>({i:x.i,l:x.l,b:x.t?0:1}));
 const aMoi=()=>S&&!S.fin&&S.tour===0&&!S.wait;
 const mk=t=>({t,i:-1,l:t,o:0});
 const garde=()=>{S.racks[0]=slots.map(x=>x.t);mem.set('partie',S)};
-const dit=(t,err,btn)=>{const m=$('msg');m.textContent=t;m.className=err?'err':'';if(btn){const b=document.createElement('button');b.textContent=btn[0];b.onclick=btn[1];m.append(b)}};
+const dit=(t,err)=>{const m=$('msg');m.textContent=t;m.className=err?'err':''};
 
 // ---- Dessin ----
 const jeton=(l,jok,cl='')=>`<span class="tile ${cl}${jok?' jok':''}">${l?LET(l):''}${jok?'':`<i>${PTS[l]}</i>`}</span>`;
@@ -511,6 +511,27 @@ function avance(s){ // case libre suivante (ou précédente) dans le sens du cur
   let i=cur.i;for(;;){const c=cur.d===1?i%15:i/15|0;if(s>0?c>13:c<1)return;i+=s*cur.d;if(libre(i)){cur.i=i;return}}}
 async function auCurseur(x,l){if(!libre(cur.i)){const o=cur.i;avance(1);if(cur.i===o)return}if(await poser(x,cur.i,l))avance(1);dessine()}
 
+// Appui long (ou clic droit) sur une lettre posée : définition des mots qui la traversent
+let appui=null,ouvert=false;
+function motsSur(i){
+  const b=applyMove(S.board,{placed:placed()}),L=[];
+  for(const d of[1,15]){const pos=x=>d===1?x%15:x/15|0;let s=i,e=i;
+    while(pos(s)>0&&b[s-d])s-=d;while(pos(e)<14&&b[e+d])e+=d;
+    if(e>s){const m=[];for(let x=s;x<=e;x+=d)m.push(b[x]);L.push(str(m))}}
+  return[...new Set(L)]}
+function montreMots(i){
+  if(document.querySelector('dialog[open]'))return;ouvert=true;g=null;
+  const L=motsSur(i);if(navigator.vibrate)try{navigator.vibrate(15)}catch{}
+  boite((L.length?L.map(w=>`<h2>${w}</h2><p><i>${esc(definition(w)||'Pas de définition disponible pour ce mot.')}</i></p>`).join(''):'<h2>Pas encore de mot</h2><p>Posez d’autres lettres à côté de celle-ci.</p>')+'<div class="fin"><button class="main" data-v="">Fermer</button></div>')}
+const lettreSous=e=>{const t=e.target.closest&&e.target.closest('.case .tile');return S&&t?+t.parentNode.dataset.i:-1};
+const lacheAppui=()=>{clearTimeout(appui);appui=null};
+$('grille').addEventListener('pointerdown',e=>{lacheAppui();ouvert=false;const i=lettreSous(e);if(e.button||i<0)return;
+  const x=e.clientX,y=e.clientY;appui=setTimeout(()=>{appui=null;montreMots(i)},480);
+  $('grille').onpointermove=m=>{if(Math.hypot(m.clientX-x,m.clientY-y)>6)lacheAppui()}});
+addEventListener('pointerup',()=>{lacheAppui();if(ouvert){gliss=Date.now();ouvert=false}},true);
+addEventListener('pointercancel',()=>{lacheAppui();ouvert=false},true);
+$('grille').addEventListener('contextmenu',e=>{const i=lettreSous(e);if(i<0)return;e.preventDefault();lacheAppui();montreMots(i)});
+
 let g=null;
 document.addEventListener('pointerdown',e=>{
   if(e.button||document.querySelector('dialog[open]')||!S)return;
@@ -583,7 +604,7 @@ async function jouer(){
   if(!aMoi())return;
   const pl=placed(),r=checkPlay(S.board,pl);if(r.err)return dit(r.err,true);
   const faux=[...new Set(r.words.map(w=>w.w).filter(w=>!valide(w)))],s=faux.length>1;
-  if(faux.length&&S.mode==='auto')return dit(`${faux.join(', ')} : absent${s?'s':''} du dictionnaire.`,true,[s?'Accepter ces mots':'Accepter ce mot',()=>{faux.forEach(w=>perso.add(w));mem.set('mots',[...perso]);jouer()}]);
+  if(faux.length&&S.mode==='auto')return dit(`${faux.join(', ')} : absent${s?'s':''} du dictionnaire.`,true);
   if(faux.length&&Math.random()<[.35,.5,.65,.85,1,1][S.niv]){
     const av=[S.board,slots.map(x=>x.t)];reprendre();S.undo=null;S.passes++;S.hist.push({p:0,t:`${faux.join(', ')} refusé${s?'s':''}`,s:null,non:true,tour:true});S.tour=1;chercheTop(...av,0);
     dit(`L’ordinateur conteste : ${faux.join(', ')} ${s?'ne sont pas valables':'n’est pas valable'}. Vous perdez votre tour.`,true);return suite()}
@@ -672,7 +693,7 @@ const net=s=>s.toUpperCase().replace(/Œ/g,'OE').replace(/Æ/g,'AE').normalize('
 let nbMots=0;
 const majDic=()=>{$('srcDic').textContent=nbMots?`Votre liste importée, ${nbMots.toLocaleString('fr-FR')} mots.`:`Liste intégrée de ${(402222).toLocaleString('fr-FR')} formes, construite à partir de dictionnaires libres. Elle est proche de l’ODS, mais quelques mots peuvent différer.`;$('bOrig').hidden=!nbMots};
 $('bDic').onclick=()=>{$('mot').value='';$('rMot').textContent=$('dMot').textContent='';majDic();$('dDic').showModal();$('mot').focus()};
-$('mot').oninput=()=>{const w=net($('mot').value.trim());$('rMot').textContent=w.length<2?'':!/^[A-Z]+$/.test(w)?'Lettres uniquement.':valide(w)?`${w} est valable${!isWord(D,w)?' (accepté par vous)':''}.`:`${w} n’est pas dans la liste.`;$('dMot').textContent=/^[A-Z]{2,15}$/.test(w)&&valide(w)?definition(w):''};
+$('mot').oninput=()=>{const w=net($('mot').value.trim());$('rMot').textContent=w.length<2?'':!/^[A-Z]+$/.test(w)?'Lettres uniquement.':valide(w)?`${w} est valable.`:`${w} n’est pas dans la liste.`;$('dMot').textContent=/^[A-Z]{2,15}$/.test(w)&&valide(w)?definition(w):''};
 const base=()=>new Promise((ok,ko)=>{const r=indexedDB.open('mct',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(r.result);r.onerror=ko});
 const range=async(v)=>{const d=await base();return new Promise((ok,ko)=>{const s=d.transaction('d','readwrite').objectStore('d'),r=v===undefined?s.get('ods'):v?s.put(v,'ods'):s.delete('ods');r.onsuccess=()=>ok(r.result);r.onerror=ko})};
 const change=(d,n)=>{D=d;nbMots=n;if(W)W.postMessage({D,F});majDic()};
